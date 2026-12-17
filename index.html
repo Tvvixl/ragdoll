@@ -1,10 +1,72 @@
-<!-- ... existing code ... -->
-/*2*/{title:"Sky Defense: Air Armada",tag:"Action",desc:"Defend Earth, the Moon, Mars, Jupiter & TRAPPIST-1 from the Tripod Armada",emoji:"✈️",color:"#0ea5e9",cover:"",html:`<!DOCTYPE html>
-<!-- ... existing code ... -->
-        requestAnimationFrame(mainLoop);
-    <\/script>
-</body>
-</html>`,url:""},
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Game Home</title>
+<meta name="claude:search" content="A PlayStation 5–style game launcher home screen: a dark console menu with a row of square game tiles, a blurred cover-art backdrop, a clock and a profile icon. Move with arrow keys or taps and press Play to open a game full screen. Also known as a console dashboard, game library or game shelf.">
+<style>
+:root{--bg:#070b1c;--fg:#fff;--mut:rgba(255,255,255,.66);--glass:rgba(255,255,255,.14);--tile:#1a2036;--s:clamp(72px,12vw,150px);--pad:max(6vw,16px);color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:"SST","Segoe UI","Helvetica Neue",Arial,system-ui,sans-serif;overflow:hidden}
+[hidden]{display:none!important}
+#bg{position:fixed;inset:0;z-index:0;overflow:hidden;background:var(--bg)}
+#bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,11,28,.4),rgba(7,11,28,0) 30%,rgba(7,11,28,.9))}
+.bg{position:absolute;inset:-6%;background-size:cover;background-position:center;filter:blur(26px) brightness(.62) saturate(1.2);opacity:0;transition:opacity .5s}
+.bg.in{opacity:1}
+#app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;overflow-y:auto}
+header{display:flex;justify-content:space-between;align-items:center;padding:22px var(--pad)}
+header b{font-size:18px;font-weight:600;padding-bottom:6px;border-bottom:3px solid #fff}
+.r{display:flex;align-items:center;gap:18px;font-size:17px;font-weight:500}
+.av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#5b8cff,#b04cff);box-shadow:0 0 0 2px rgba(255,255,255,.5)}
+main{margin-top:auto}
+#row{display:flex;align-items:flex-end;gap:14px;overflow-x:auto;padding:40px var(--pad) 30px;scrollbar-width:none}
+#row::-webkit-scrollbar{display:none}
+.t{flex:none;width:var(--s);height:var(--s);padding:0;border:0;border-radius:16px;background:var(--tile) center/cover;color:var(--mut);font-size:32px;cursor:pointer;opacity:.72;outline:0;transition:width .25s,height .25s,opacity .25s}
+.t.e{background:var(--glass);border:2px dashed rgba(255,255,255,.3)}
+.t.on{width:calc(var(--s)*1.4);height:calc(var(--s)*1.4);opacity:1;outline:3px solid #fff;outline-offset:5px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+#info{padding:0 var(--pad) 4vh}
+.meta{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--mut)}
+#tag{padding:4px 12px;border-radius:99px;background:var(--glass);color:var(--fg)}
+h1{margin:10px 0 8px;font-size:clamp(28px,5.2vw,58px);font-weight:600;letter-spacing:-.02em;line-height:1.05}
+#dsc{margin:0 0 20px;max-width:48ch;min-height:1.4em;color:var(--mut);font-size:clamp(14px,1.6vw,18px)}
+#play{display:inline-flex;align-items:center;gap:10px;padding:14px 30px;border:0;border-radius:99px;background:#fff;color:#0a0d18;font-family:inherit;font-size:17px;font-weight:600;cursor:pointer}
+#play svg{width:14px;height:14px;fill:currentColor}
+#play:focus-visible,#quit:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.hint{margin:18px 0 0;font-size:13px;color:var(--mut)}
+@media (hover:none){.hint{display:none}}
+#run{position:fixed;inset:0;z-index:5;background:#000}
+#frame{display:block;width:100%;height:100%;border:0}
+#quit{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:12px;padding:9px 16px;border:0;border-radius:99px;background:rgba(0,0,0,.55);color:#fff;font-family:inherit;font-size:14px;cursor:pointer;opacity:.7;backdrop-filter:blur(8px)}
+#quit:hover{opacity:1}
+#toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translate(-50%,12px);z-index:6;padding:12px 20px;border-radius:99px;background:rgba(20,24,40,.92);color:#fff;font-size:15px;white-space:nowrap;opacity:0;pointer-events:none;transition:.25s}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<div id="app">
+  <header><b>Games</b><div class="r"><span id="clock"></span><i class="av"></i></div></header>
+  <main>
+    <div id="row"></div>
+    <section id="info">
+      <div class="meta"><span id="tag"></span><span id="slot"></span></div>
+      <h1 id="ttl"></h1>
+      <p id="dsc"></p>
+      <button id="play"><svg viewBox="0 0 14 14"><path d="M2 1l11 6-11 6z"/></svg>Play</button>
+      <p class="hint">Use ← and → to browse, Enter to play, Esc to quit.</p>
+    </section>
+  </main>
+</div>
+<div id="run" hidden><iframe id="frame" title="Game" allow="autoplay; fullscreen; gamepad" sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-forms"></iframe><button id="quit">✕ Quit</button></div>
+<div id="toast" role="status"></div>
+<script>
+// One entry per slot. To fill a slot: { title, tag, desc, cover (image data URI), html (game page source) or url }.
+const GAMES=[
+/*1*/{title:"Twixl2k27",tag:"Basketball",desc:"Twixl’s basketball game",emoji:"🏀",color:"#ff7a18",cover:"",html:"/* ... existing Twixl2k27 html ... */",url:""},
+/*2*/{title:"Sky Defense: Air Armada",tag:"Action",desc:"Defend Earth, the Moon, Mars, Jupiter & TRAPPIST-1 from the Tripod Armada",emoji:"✈️",color:"#0ea5e9",cover:"",html:"/* ... existing Sky Defense html ... */",url:""},
 /*3*/{title:"Gladihoppers",tag:"Fighting",desc:"Physics-based gladiator combat game",emoji:"⚔️",color:"#dc2626",cover:"",html:`<!DOCTYPE html>
 <html>
 <head>
@@ -41,4 +103,55 @@
 /*7*/null,
 /*8*/null
 ];
-<!-- ... existing code ... -->
+const $=s=>document.querySelector(s),row=$("#row"),box=$("#bg"),run=$("#run"),fr=$("#frame");
+let cur=0,tm;
+const X=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const art=g=>"data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><defs><linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${g.color||"#3b6cff"}"/><stop offset="1" stop-color="#120a2a"/></linearGradient></defs><rect width="400" height="400" fill="url(#a)"/><text x="200" y="215" font-size="150" text-anchor="middle">${g.emoji||"🎮"}</text><text x="200" y="335" font-family="Arial Black,Arial,sans-serif" font-size="${Math.min(46,Math.floor(560/g.title.length))}" font-weight="900" fill="#fff" text-anchor="middle">${X(g.title.toUpperCase())}</text></svg>`);
+const cov=g=>g.cover||art(g);
+const DEF="radial-gradient(900px 600px at 75% 15%,#2d4fd0,transparent 70%),radial-gradient(800px 600px at 10% 90%,#6a2bd0,transparent 70%),#0a1030";
+function setBg(src){const d=document.createElement("div");d.className="bg";d.style.backgroundImage=src?`url("${src}")`:DEF;box.append(d);d.offsetWidth;d.classList.add("in");setTimeout(()=>{while(box.children.length>2)box.firstChild.remove()},600)}
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(tm);tm=setTimeout(()=>t.classList.remove("on"),2200)}
+function sel(n){
+  cur=Math.max(0,Math.min(GAMES.length-1,n));
+  const g=GAMES[cur],t=row.children[cur];
+  [...row.children].forEach((b,k)=>b.classList.toggle("on",k===cur));
+  t.focus({preventScroll:true});
+  t.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"});
+  $("#ttl").textContent=g?g.title:"Empty slot";
+  $("#dsc").textContent=g?g.desc||"":"Add a game to this slot.";
+  $("#tag").textContent=g&&g.tag||"";
+  $("#tag").hidden=!(g&&g.tag);
+  $("#slot").textContent=`Slot ${cur+1} of ${GAMES.length}`;
+  $("#play").hidden=!g;
+  setBg(g?cov(g):"");
+}
+function launch(){
+  const g=GAMES[cur];if(!g)return;
+  if(!g.html&&!g.url)return toast("No game files in this slot yet");
+  fr.removeAttribute("srcdoc");fr.removeAttribute("src");
+  if(g.html)fr.srcdoc=g.html;else fr.src=g.url;
+  run.hidden=false;
+}
+function quit(){run.hidden=true;fr.removeAttribute("srcdoc");fr.src="about:blank";row.children[cur].focus({preventScroll:true})}
+fr.onload=()=>{if(!run.hidden)fr.contentWindow.focus()};
+$("#quit").onclick=quit;$("#play").onclick=launch;
+GAMES.forEach((g,n)=>{
+  const b=document.createElement("button");
+  b.className="t"+(g?"":" e");
+  b.setAttribute("aria-label",g?g.title:"Empty slot "+(n+1));
+  if(g)b.style.backgroundImage=`url("${cov(g)}")`;else b.textContent="+";
+  b.onclick=()=>n===cur?launch():sel(n);
+  row.append(b);
+});
+addEventListener("keydown",e=>{
+  if(!run.hidden){if(e.key==="Escape")quit();return}
+  const d={ArrowRight:1,ArrowLeft:-1}[e.key];
+  if(d){sel(cur+d);e.preventDefault()}
+  else if(e.key==="Enter"&&document.activeElement===document.body)launch();
+});
+const tick=()=>$("#clock").textContent=new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
+tick();setInterval(tick,15000);
+sel(0);
+</script>
+</body>
+</html>
